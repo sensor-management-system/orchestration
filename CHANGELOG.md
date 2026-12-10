@@ -10,7 +10,7 @@ SPDX-License-Identifier: EUPL-1.2
 ## 1.30.4 (Unreleased)
 
 Fixed:
-- fixed the handling of creator and owner ([Merge Request](https://codebase.helmholtz.cloud/hub-terra/sms/organizations/-/merge_requests/797))
+- fixed the handling of creator and owner ([Merge Request](https://codebase.helmholtz.cloud/hub-terra/sms/orchestration/-/merge_requests/797))
 
 ## 1.30.3 - 2026-11-17
 
