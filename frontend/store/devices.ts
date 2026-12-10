@@ -734,9 +734,14 @@ const actions: ActionTree<DevicesState, RootState> = {
   },
   async exportAsCsv (_, searchParams: IDeviceSearchParams): Promise<Blob> {
     let userId = null
-    if (searchParams.onlyOwnDevices) {
+    let contactId = null
+    if (searchParams.onlySelfCreatedDevices) {
       userId = this.getters['permissions/userId']
     }
+    if (searchParams.onlyOwnDevices) {
+      contactId = this.getters['permissions/contactId']
+    }
+
     // @ts-ignore
     return await this.$api.devices
       .setSearchText(searchParams.searchText)
@@ -745,6 +750,7 @@ const actions: ActionTree<DevicesState, RootState> = {
       .setSearchedDeviceTypes(searchParams.types)
       .setSearchedPermissionGroups(searchParams.permissionGroups)
       .setSearchedCreatorId(userId)
+      .setSearchedContactId(contactId)
       .setSearchIncludeArchivedDevices(searchParams.includeArchivedDevices)
       .searchMatchingAsCsvBlob()
   },
