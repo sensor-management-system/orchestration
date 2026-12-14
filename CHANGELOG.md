@@ -11,6 +11,7 @@ SPDX-License-Identifier: EUPL-1.2
 
 Fixed:
 - fixed the handling of creator and owner ([Merge Request](https://codebase.helmholtz.cloud/hub-terra/sms/orchestration/-/merge_requests/797))
+- fixed update of device mount actions with parent device ([Merge Request](https://codebase.helmholtz.cloud/hub-terra/sms/orchestration/-/merge_requests/801))
 
 ## 1.30.3 - 2026-11-17
 
