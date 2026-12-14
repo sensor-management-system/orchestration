@@ -35,6 +35,7 @@ export class DeviceMountActionApi {
         'begin_contact',
         'end_contact',
         'parent_platform',
+        'parent_device',
         'device',
         'device.device_properties'
       ].join(',')
@@ -43,7 +44,8 @@ export class DeviceMountActionApi {
     if ('data' in response && !response.data) {
       return null
     }
-    return this.serializer.convertJsonApiObjectToModel(response.data)
+    const result = this.serializer.convertJsonApiObjectToModel(response.data)
+    return result
   }
 
   async add (configurationId: string, deviceMountAction: DeviceMountAction): Promise<string> {
