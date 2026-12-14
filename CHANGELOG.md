@@ -7,7 +7,9 @@ SPDX-FileCopyrightText: 2023 - 2024
 SPDX-License-Identifier: EUPL-1.2
 -->
 
-## 1.30.4 (Unreleased)
+## 1.30.5 (Unreleased)
+
+## 1.30.4 - 2026-12-14
 
 Fixed:
 - fixed the handling of creator and owner ([Merge Request](https://codebase.helmholtz.cloud/hub-terra/sms/orchestration/-/merge_requests/797))
