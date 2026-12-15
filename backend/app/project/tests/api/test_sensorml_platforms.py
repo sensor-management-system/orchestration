@@ -920,7 +920,7 @@ class TestSensorMLPlatform(BaseTestCase):
     def test_get_public_platform_with_b2inst_record(self):
         """Check that we give out the website."""
         self.platform.b2inst_record_id = "123"
-        current_app.config.update({"B2INST_URL": "https://b2inst-test.gwdg.de"})
+        current_app.config.update({"B2INST_URL": "https://b2inst-test.eudat.eu"})
 
         db.session.add(self.platform)
         db.session.commit()
@@ -954,7 +954,7 @@ class TestSensorMLPlatform(BaseTestCase):
             .find("{http://www.isotc211.org/2005/gmd}linkage")
             .find("{http://www.isotc211.org/2005/gmd}URL")
             .text,
-            f"https://b2inst-test.gwdg.de/records/{self.platform.b2inst_record_id}",
+            f"https://b2inst-test.eudat.eu/records/{self.platform.b2inst_record_id}",
         )
 
     def test_get_public_platform_with_attachments(self):

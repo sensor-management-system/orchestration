@@ -79,7 +79,7 @@ services:
             "pk": 6
           }
         ]
-      B2INST_URL: https://b2inst.gwdg.de
+      B2INST_URL: https://b2inst.eudat.eu
       B2INST_COMMUNITY: DataHub-Helmholtz-RF-EE
       B2INST_TOKEN: ${B2INST_TOKEN}
       EXPORT_CONTROL_VO_LIST: ${EXPORT_CONTROL_VO_LIST:-}

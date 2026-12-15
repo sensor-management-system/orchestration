@@ -117,7 +117,7 @@ services:
       INSTITUTE: gfz
       SMS_FRONTEND_URL: https://sensors-sandbox.gfz.de
       B2INST_TOKEN: ${SMS_SANDBOX_B2INST_TOKEN}
-      B2INST_URL: https://b2inst-test.gwdg.de
+      B2INST_URL: https://b2inst-test.eudat.eru
       B2INST_COMMUNITY: DataHub-Helmholtz-RF-EE
       PID_SERVICE_URL: https://rz-vm561.gfz.de:8000/api/handles
       PID_SERVICE_USER: ${PID_SERVICE_USER}

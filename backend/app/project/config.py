@@ -74,7 +74,7 @@ class BaseConfig:
     PID_CERT_FILE = env("PID_CERT_FILE", None)
     PID_CERT_KEY = env("PID_CERT_KEY", None)
     # Or, as an alternative b2inst.
-    B2INST_URL = env("B2INST_URL", "https://b2inst-test.gwdg.de")
+    B2INST_URL = env("B2INST_URL", "https://b2inst-test.eudat.eu")
     B2INST_TOKEN = env("B2INST_TOKEN", "")
     B2INST_COMMUNITY = env("B2INST_COMMUNITY", "EUDAT")
     SMS_VERSION = env("SMS_VERSION", "develop")

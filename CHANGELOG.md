@@ -9,6 +9,9 @@ SPDX-License-Identifier: EUPL-1.2
 
 ## 1.30.5 (Unreleased)
 
+Changed:
+- Switched to b2inst.eudat.eu domain ([Merge Request](https://codebase.helmholtz.cloud/hub-terra/sms/orchestration/-/merge_requests/803))
+
 ## 1.30.4 - 2026-12-14
 
 Fixed:
