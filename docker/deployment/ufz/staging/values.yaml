@@ -74,6 +74,11 @@ sms:
           value: 'https://web-intern-stage.app.ufz.de/sms'
         - name: SMS_BACKEND_URL
           value: 'https://web-intern-stage.app.ufz.de/sms/backend/api/v1'
+          # The B2INST moved officially to eudat.eu domains.
+          # They however provide no demo instance.
+          # And for the test instance at b2inst-test.eudat.eu
+          # the token here might not be valid.
+          # So we stay here for the moment.
         - name: B2INST_URL
           value: 'https://b2inst.demo.pid.gwdg.de'
         - name: B2INST_TOKEN

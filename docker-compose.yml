@@ -70,7 +70,7 @@ services:
       PID_SUFFIX: ${PID_SUFFIX:-SMS}
       PID_PREFIX: ${PID_PREFIX:-}
       TSM_ENDPOINTS: "${TSM_ENDPOINTS:-[{\"fields\": {\"name\": \"Demo TSM\", \"url\": \"http://localhost/tsmdl\"}, \"model\": \"TsmEndpoint\", \"pk\": 99}]}"
-      B2INST_URL: ${B2INST_URL:-https://b2inst-test.gwdg.de}
+      B2INST_URL: ${B2INST_URL:-https://b2inst-test.eudat.eu}
       B2INST_COMMUNITY: ${B2INST_COMMUNITY:-DataHub-Helmholtz-RF-EE}
       B2INST_TOKEN: ${B2INST_TOKEN:-}
       EXPORT_CONTROL_VO_LIST: ${EXPORT_CONTROL_VO_LIST:-Exportcontrol}

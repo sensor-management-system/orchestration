@@ -320,7 +320,7 @@ class TestB2Inst(BaseTestCase):
 
     def test_get_record_frontend_url(self):
         """Ensure we can get the frontend url for a record."""
-        current_app.config.update({"B2INST_URL": "https://b2inst-test.gwdg.de"})
+        current_app.config.update({"B2INST_URL": "https://b2inst-test.eudat.eu"})
         b2inst = pidinst.b2inst
         result = b2inst.get_record_frontend_url("123")
-        self.assertEqual(result, "https://b2inst-test.gwdg.de/records/123")
+        self.assertEqual(result, "https://b2inst-test.eudat.eu/records/123")

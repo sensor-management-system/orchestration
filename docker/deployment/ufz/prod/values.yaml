@@ -77,7 +77,7 @@ sms:
         - name: B2INST_COMMUNITY
           value: 'DataHub-Helmholtz-RF-EE'
         - name: B2INST_URL
-          value: 'https://b2inst.gwdg.de'
+          value: 'https://b2inst.eudat.eu'
         - name: B2INST_TOKEN
           valueFrom:
             secretKeyRef:
