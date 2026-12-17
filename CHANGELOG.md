@@ -9,6 +9,9 @@ SPDX-License-Identifier: EUPL-1.2
 
 ## 1.30.5 (Unreleased)
 
+Added:
+- CLI command to delete permission groups ([Merge Request](https://codebase.helmholtz.cloud/hub-terra/sms/orchestration/-/merge_requests/804))
+
 Changed:
 - Switched to b2inst.eudat.eu domain ([Merge Request](https://codebase.helmholtz.cloud/hub-terra/sms/orchestration/-/merge_requests/803))
 

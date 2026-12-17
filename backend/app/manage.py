@@ -266,6 +266,140 @@ def downgrade_to_user(user_subject):
     )
 
 
+@cli.group("permission-groups")
+def permission_groups():
+    """Group for permission group sub commands."""
+    pass
+
+
+@permission_groups.command("delete")
+@click.argument("identifier")
+@click.option(
+    "--by",
+    type=click.Choice(["id", "name", "entitlement"], case_sensitive=False),
+    default="id",
+    show_default=True,
+    help="The attribute that is used to find the permission group.",
+)
+@click.option(
+    "--force",
+    is_flag=True,
+    show_default=True,
+    default=False,
+    help="Delete the group also if there are still memberships for it. "
+    "The memberships will be deleted as well.",
+)
+def delete_permission_group(identifier, by, force):
+    """
+    Delete a permission group if it is not used by any entity.
+
+    The permission group can be selected by its id, name or entitlement.
+
+    # How to use:
+    python manage.py permission-groups delete 1
+    python manage.py permission-groups delete --by=name "my group"
+    python manage.py permission-groups delete --by=entitlement "urn:helmholtz:group:my-group#subgroup"
+
+    Before the deletion, the command checks if the permission group
+    is still used by devices, platforms, sites or configurations.
+    If so, the command aborts and lists the entities that use it.
+
+    The command also checks the memberships of the permission group.
+    By default, the command aborts if there are still memberships.
+    With the --force option, the command deletes the memberships
+    first and then the permission group.
+
+    :param identifier: id, name or entitlement of the permission group.
+    :param by: the attribute that is used to find the permission group.
+    :param force: delete the memberships of the group too, if there are some.
+    """
+    from project.api.models import (
+        Configuration,
+        Device,
+        PermissionGroup,
+        PermissionGroupMembership,
+        Platform,
+        Site,
+    )
+
+    if by == "id":
+        try:
+            group_id = int(identifier)
+        except ValueError:
+            raise click.BadParameter(
+                f"'{identifier}' is not a valid id for a permission group"
+            )
+        group = db.session.query(PermissionGroup).filter_by(id=group_id).first()
+    else:
+        group = db.session.query(PermissionGroup).filter_by(**{by: identifier}).first()
+
+    if not group:
+        raise click.BadParameter(f"Can't find a permission group with {by} {identifier}")
+
+    permission_group_id = str(group.id)
+
+    used_by_devices = (
+        db.session.query(Device).filter(Device.group_ids.any(permission_group_id)).first()
+    )
+    used_by_platforms = (
+        db.session.query(Platform)
+        .filter(Platform.group_ids.any(permission_group_id))
+        .first()
+    )
+    used_by_sites = (
+        db.session.query(Site).filter(Site.group_ids.any(permission_group_id)).first()
+    )
+    used_by_configurations = (
+        db.session.query(Configuration)
+        .filter(Configuration.cfg_permission_group == permission_group_id)
+        .first()
+    )
+
+    usages = [
+        (model_name, entity)
+        for model_name, entity in [
+            ("device", used_by_devices),
+            ("platform", used_by_platforms),
+            ("site", used_by_sites),
+            ("configuration", used_by_configurations),
+        ]
+        if entity is not None
+    ]
+
+    if usages:
+        usage_messages = "\n".join(
+            f"- {model_name} with id {entity.id}" for model_name, entity in usages
+        )
+        raise click.ClickException(
+            f"Can't delete the permission group {permission_group_id}, "
+            f"as it is still in use by the following entities:\n{usage_messages}"
+        )
+
+    memberships = (
+        db.session.query(PermissionGroupMembership)
+        .filter(PermissionGroupMembership.permission_group_id == group.id)
+        .all()
+    )
+
+    if memberships and not force:
+        membership_messages = "\n".join(
+            f"- membership with id {membership.id} for the user with id {membership.user_id}"
+            for membership in memberships
+        )
+        raise click.ClickException(
+            f"Can't delete the permission group {permission_group_id}, "
+            f"as it still has memberships:\n{membership_messages}\n"
+            "Use the --force option to delete the memberships as well."
+        )
+
+    for membership in memberships:
+        db.session.delete(membership)
+
+    db.session.delete(group)
+    db.session.commit()
+    click.secho("Success", fg="green")
+
+
 @cli.command("loaddata")
 @click.argument("fixture_file")
 @click.option(
