@@ -21,6 +21,7 @@ from manage import (
     b2inst_update_device,
     b2inst_update_platform,
     deactivate_a_user,
+    delete_permission_group,
     loaddata,
     reactivate_a_user,
 )
@@ -33,6 +34,8 @@ from project.api.models import (
     DeviceContactRole,
     ExportControl,
     ManufacturerModel,
+    PermissionGroup,
+    PermissionGroupMembership,
     Platform,
     PlatformContactRole,
     Site,
@@ -529,6 +532,305 @@ class TestCliCommands(BaseTestCase):
             assert contact.active is True
             assert contact.email == "test.user@ufz.test"
             assert reactivate.exit_code == 0
+
+    def test_delete_permission_group_but_not_found(self):
+        """Ensure we stop if we don't find a permission group that we should delete."""
+        runner = CliRunner()
+        result = runner.invoke(
+            delete_permission_group,
+            ["123"],
+            env={"FLASK_APP": "manage"},
+        )
+        assert result.exit_code != 0
+        assert result.exception is not None
+        assert "Can't find" in result.stderr
+        assert "123" in result.stderr
+
+    def test_delete_permission_group_with_invalid_id(self):
+        """Ensure we stop if the given id is not a valid integer."""
+        runner = CliRunner()
+        result = runner.invoke(
+            delete_permission_group,
+            ["not-an-id"],
+            env={"FLASK_APP": "manage"},
+        )
+        assert result.exit_code != 0
+        assert result.exception is not None
+        assert "not a valid id" in result.stderr
+
+    def test_delete_permission_group_by_id(self):
+        """Ensure we can delete an unused permission group by its id."""
+        with no_expire():
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add(group)
+            db.session.commit()
+            group_id = group.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                [str(group_id)],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code == 0
+            assert "Success" in result.output
+            assert not db.session.query(PermissionGroup).filter_by(id=group_id).first()
+
+    def test_delete_permission_group_by_name(self):
+        """Ensure we can delete an unused permission group by its name."""
+        with no_expire():
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add(group)
+            db.session.commit()
+            group_id = group.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                ["--by=name", "test group"],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code == 0
+            assert "Success" in result.output
+            assert not db.session.query(PermissionGroup).filter_by(id=group_id).first()
+
+    def test_delete_permission_group_by_entitlement(self):
+        """Ensure we can delete an unused permission group by its entitlement."""
+        with no_expire():
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add(group)
+            db.session.commit()
+            group_id = group.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                ["--by=entitlement", "test:group:test#sub"],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code == 0
+            assert "Success" in result.output
+            assert not db.session.query(PermissionGroup).filter_by(id=group_id).first()
+
+    def test_delete_permission_group_still_in_use_by_device(self):
+        """Ensure we don't delete a permission group that is used by a device."""
+        with no_expire():
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add(group)
+            db.session.commit()
+
+            device = Device(
+                short_name="test device",
+                group_ids=[str(group.id)],
+                is_public=False,
+                is_private=False,
+                is_internal=True,
+            )
+            db.session.add(device)
+            db.session.commit()
+            group_id = group.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                [str(group_id)],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code != 0
+            assert result.exception is not None
+            assert "still in use" in result.stderr
+            assert "device" in result.stderr
+            assert f"device with id {device.id}" in result.stderr
+            assert db.session.query(PermissionGroup).filter_by(id=group_id).first()
+
+    def test_delete_permission_group_still_in_use_by_platform(self):
+        """Ensure we don't delete a permission group that is used by a platform."""
+        with no_expire():
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add(group)
+            db.session.commit()
+
+            platform = Platform(
+                short_name="test platform",
+                group_ids=[str(group.id)],
+                is_public=False,
+                is_private=False,
+                is_internal=True,
+            )
+            db.session.add(platform)
+            db.session.commit()
+            group_id = group.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                [str(group_id)],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code != 0
+            assert result.exception is not None
+            assert "still in use" in result.stderr
+            assert f"platform with id {platform.id}" in result.stderr
+            assert db.session.query(PermissionGroup).filter_by(id=group_id).first()
+
+    def test_delete_permission_group_still_in_use_by_site(self):
+        """Ensure we don't delete a permission group that is used by a site."""
+        with no_expire():
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add(group)
+            db.session.commit()
+
+            site = Site(
+                label="test site",
+                group_ids=[str(group.id)],
+                is_internal=True,
+                is_public=False,
+            )
+            db.session.add(site)
+            db.session.commit()
+            group_id = group.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                [str(group_id)],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code != 0
+            assert result.exception is not None
+            assert "still in use" in result.stderr
+            assert f"site with id {site.id}" in result.stderr
+            assert db.session.query(PermissionGroup).filter_by(id=group_id).first()
+
+    def test_delete_permission_group_still_in_use_by_configuration(self):
+        """Ensure we don't delete a permission group that is used by a configuration."""
+        with no_expire():
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add(group)
+            db.session.commit()
+
+            configuration = Configuration(
+                label="test configuration",
+                cfg_permission_group=str(group.id),
+                is_internal=True,
+                is_public=False,
+            )
+            db.session.add(configuration)
+            db.session.commit()
+            group_id = group.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                [str(group_id)],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code != 0
+            assert result.exception is not None
+            assert "still in use" in result.stderr
+            assert f"configuration with id {configuration.id}" in result.stderr
+            assert db.session.query(PermissionGroup).filter_by(id=group_id).first()
+
+    def test_delete_permission_group_still_in_use_by_membership(self):
+        """Ensure we don't delete a permission group that still has memberships."""
+        with no_expire():
+            contact = Contact(
+                given_name="Test",
+                family_name="User1",
+                email="test.user1@ufz.test",
+            )
+            user = User(subject="testuser1@ufz.test", contact=contact)
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add_all([contact, user, group])
+            db.session.commit()
+
+            membership = PermissionGroupMembership(user=user, permission_group=group)
+            db.session.add(membership)
+            db.session.commit()
+            group_id = group.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                [str(group_id)],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code != 0
+            assert result.exception is not None
+            assert "still has memberships" in result.stderr
+            assert f"membership with id {membership.id}" in result.stderr
+            assert f"user with id {user.id}" in result.stderr
+            assert "--force" in result.stderr
+            assert db.session.query(PermissionGroup).filter_by(id=group_id).first()
+            assert (
+                db.session.query(PermissionGroupMembership)
+                .filter_by(id=membership.id)
+                .first()
+            )
+
+    def test_delete_permission_group_with_force_deletes_memberships(self):
+        """Ensure that we can delete a permission group with memberships with the force option."""
+        with no_expire():
+            contact = Contact(
+                given_name="Test",
+                family_name="User1",
+                email="test.user1@ufz.test",
+            )
+            user = User(subject="testuser1@ufz.test", contact=contact)
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add_all([contact, user, group])
+            db.session.commit()
+
+            membership = PermissionGroupMembership(user=user, permission_group=group)
+            db.session.add(membership)
+            db.session.commit()
+            group_id = group.id
+            membership_id = membership.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                ["--force", str(group_id)],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code == 0
+            assert "Success" in result.output
+            assert not db.session.query(PermissionGroup).filter_by(id=group_id).first()
+            assert (
+                not db.session.query(PermissionGroupMembership)
+                .filter_by(id=membership_id)
+                .first()
+            )
+
+    def test_delete_permission_group_with_force_still_aborts_for_device(self):
+        """Ensure that the force option doesn't delete groups that are used by devices."""
+        with no_expire():
+            group = PermissionGroup(name="test group", entitlement="test:group:test#sub")
+            db.session.add(group)
+            db.session.commit()
+
+            device = Device(
+                short_name="test device",
+                group_ids=[str(group.id)],
+                is_public=False,
+                is_private=False,
+                is_internal=True,
+            )
+            db.session.add(device)
+            db.session.commit()
+            group_id = group.id
+
+            runner = CliRunner()
+            result = runner.invoke(
+                delete_permission_group,
+                ["--force", str(group_id)],
+                env={"FLASK_APP": "manage"},
+            )
+            assert result.exit_code != 0
+            assert result.exception is not None
+            assert "still in use" in result.stderr
+            assert f"device with id {device.id}" in result.stderr
+            assert db.session.query(PermissionGroup).filter_by(id=group_id).first()
 
     def test_load_data_completely_new(self):
         """Ensure we can insert completly new data."""
